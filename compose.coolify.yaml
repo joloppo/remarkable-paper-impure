@@ -1,0 +1,67 @@
+services:
+  tailscale:
+    build:
+      context: ./deploy/coolify
+    environment:
+      TS_HOSTNAME: ${PAPERBOARD_TS_HOSTNAME:-paperboard}
+      TS_AUTHKEY: ${PAPERBOARD_TS_AUTHKEY:?set a scoped enrollment key}
+      TS_AUTH_ONCE: "true"
+      TS_USERSPACE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /etc/paperboard/serve.json
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:9002/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  relay:
+    build:
+      context: .
+      dockerfile: apps/relay/Dockerfile
+    network_mode: service:tailscale
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    environment:
+      PAPERBOARD_HOST: 127.0.0.1
+      PAPERBOARD_PORT: "8787"
+      PAPERBOARD_ADMIN_HOST: 127.0.0.1
+      PAPERBOARD_ADMIN_PORT: "8788"
+      PAPERBOARD_PUBLIC_BASE_URL: ${PAPERBOARD_PUBLIC_BASE_URL:?set the private HTTPS origin}
+      PAPERBOARD_MASTER_KEY: ${PAPERBOARD_MASTER_KEY:?set a base64 encoded 32 byte key}
+      PAPERBOARD_ADMIN_TOKEN: ${PAPERBOARD_ADMIN_TOKEN:?set a separate admin token}
+      PAPERBOARD_DATA_DIR: /data
+    volumes:
+      - relay-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8787/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+    restart: unless-stopped
+
+volumes:
+  tailscale-state:
+  relay-data:

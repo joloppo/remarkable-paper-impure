@@ -1,5 +1,13 @@
 # Paper Pure developer starter kit
 
+> **Fork status** · This branch prepares a [private Coolify relay](docs/coolify.md)
+> and corrects response feedback in Paperboard. Firmware 3.29.1.0 remains
+> unapproved. Keep the device checks in place.
+>
+> Run `pnpm install --frozen-lockfile`, then `just check` with Node 24+,
+> pnpm 9.15.5, Qt 6 Quick Test, Docker Compose, ripgrep and Bash 5.
+> These checks do not install software on a tablet or start containers.
+
 An agent-first toolkit for safely turning a **reMarkable Paper Pure** in
 Developer Mode into a backed-up, recoverable development device. It preserves
 the stock notebook experience while adding reproducible SSH access, custom
