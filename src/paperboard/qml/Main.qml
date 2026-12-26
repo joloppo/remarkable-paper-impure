@@ -452,7 +452,8 @@ Rectangle {
         if (!currentScreen.id || !currentScreen.session_id) return
         endpoint.sendMessage(8, JSON.stringify({ session_id: currentScreen.session_id,
             message_id: currentScreen.id, action_id: action.id, value: value }))
-        touchActivity(); showToast("Response sent")
+        touchActivity()
+        showToast("Sending response…")
     }
 
     function readerIsSaved(url) {
@@ -708,6 +709,7 @@ Rectangle {
 
     AppLoad {
         id: endpoint
+        objectName: "paperboardEndpoint"
         applicationID: "paperboard"
         onMessageReceived: (type, contents) => {
             if (type === 101) {
@@ -719,6 +721,7 @@ Rectangle {
             } else if (type === 103) {
                 root.backendState = "OFFLINE"
                 root.backendDetail = contents
+                if (contents === "Response could not be sent") root.showToast(contents)
                 if (root.mode === "reader" && root.readerLoading) {
                     root.readerLoading = false
                     root.readerTitle = "Page unavailable"
@@ -737,8 +740,13 @@ Rectangle {
                 catch (error) { root.showToast("Invalid remote command") }
             } else if (type === 107) {
                 root.lastAction = contents
-                root.lastResult = contents === "pin" ? "Pin changed" :
-                    (contents === "screen_delete" ? "Screen dismissed" : "Card dismissed")
+                switch (contents) {
+                case "pin": root.lastResult = "Pin changed"; break
+                case "dismiss": root.lastResult = "Card dismissed"; break
+                case "screen_delete": root.lastResult = "Screen dismissed"; break
+                case "Response sent": root.lastResult = contents; break
+                default: root.lastResult = "Unknown action result"
+                }
                 root.showToast(root.lastResult)
                 root.reportState()
             } else if (type === 108) {
