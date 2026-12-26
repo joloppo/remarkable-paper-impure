@@ -1,6 +1,6 @@
 # Paper Pure developer starter kit
 
-> **Fork status** · This branch prepares a [private Coolify relay](docs/coolify.md)
+> **Fork status** · This branch prepares a [Coolify tunnel gateway](docs/coolify.md)
 > and corrects response feedback in Paperboard. Firmware 3.29.1.0 remains
 > unapproved. Keep the device checks in place.
 >

@@ -1,2 +1,4 @@
-FROM tailscale/tailscale:v1.106.6
-COPY serve.json /etc/paperboard/serve.json
+FROM nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+COPY nginx.conf /etc/nginx/nginx.conf
+USER nginx
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
